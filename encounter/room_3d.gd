@@ -61,6 +61,28 @@ func _build_shell() -> void:
 	for x in [-4.6, 4.6]:
 		DmjMeshKit.box(self, Vector3(0.32, 7.7, 0.8), Vector3(x, 3.8, -19.6), _accent)
 	DmjMeshKit.box(self, Vector3(9.5, 0.35, 0.8), Vector3(0, 7.6, -19.6), _accent)
+	_portal_machinery()
+
+
+func _portal_machinery() -> void:
+	var metal := preload("res://scripts/miniature_detail.gd").new()
+	var graphite := Color("21323b")
+	var rib := Color("789098")
+	for side: float in [-1, 1]:
+		var fan := Vector3(side * 7.85, 4.36, -19.40)
+		metal.box(fan, Vector3(3.3, 3.15, 0.28), DmjPalette.LINE)
+		metal.rod(fan + Vector3.BACK * 0.14, fan + Vector3.BACK * 0.21, 1.37, graphite)
+		for vane in 7:
+			var angle := vane * TAU / 7
+			metal.oval(fan + Vector3(-sin(angle), cos(angle), 0) * 0.74 + Vector3.BACK * 0.26,
+				Vector3(0.58, 1.04, 0.12), rib, Vector3(0, 0, angle - 0.34))
+		metal.rod(fan + Vector3.BACK * 0.24, fan + Vector3.BACK * 0.38, 0.35, DmjPalette.LINE)
+		var jamb := Vector3(side * 5.1, 2.7, -19.3)
+		metal.box(jamb, Vector3(0.63, 5.4, 0.34), graphite)
+		for bar in 5:
+			metal.box(jamb + Vector3(0, bar * 0.76 - 1.72, 0.19),
+				Vector3(0.61, 0.30, 0.09), _accent, Vector3(0, 0, side * -0.4))
+	metal.attach(self, "GateFansAndHazardPaint")
 
 
 func _crate(at: Vector3, height: float) -> void:
@@ -74,12 +96,31 @@ func _crate(at: Vector3, height: float) -> void:
 
 
 func _build_loading_bay() -> void:
+	_loading_hoist()
 	for side in [-1.0, 1.0]:
 		_crate(Vector3(side * 8.7, 0, -8), 2.0)
 		_crate(Vector3(side * 8.7, 0, -14), 3.3)
 		_crate(Vector3(side * 8.7, 3.35, -14), 1.7)
 		DmjMeshKit.box(self, Vector3(0.8, 0.15, 11), Vector3(side * 8.7, 7, -7), DmjPalette.AMBER)
 		DmjMeshKit.beam(self, Vector3(side * 8.7, 7, -8), Vector3(side * 8.7, 4.4, -8), 0.045, DmjDrone3D.EDGE, false)
+
+
+func _loading_hoist() -> void:
+	var hoist := preload("res://scripts/miniature_detail.gd").new()
+	var at := Vector3(-8.7, 6.33, -8.0)
+	var steel := Color("738890")
+	hoist.box(at, Vector3(2.5, 0.91, 1.10), DmjPalette.AMBER.darkened(0.24))
+	for side: float in [-1, 1]:
+		var flange := at + Vector3(side * 0.99, 0, 0.59)
+		hoist.rod(flange, flange + Vector3.BACK * 0.12, 0.47, DmjPalette.LINE)
+		hoist.rod(flange + Vector3.BACK * 0.13, flange + Vector3.BACK * 0.17, 0.21, steel)
+		var anchor := at + Vector3(side * 0.61, -0.45, 0.24)
+		hoist.rod(anchor, anchor + Vector3.DOWN * 2.63, 0.054, steel)
+		var end := anchor + Vector3.DOWN * 2.65
+		hoist.rod(end, end + Vector3(side * 0.46, -1.00, 0), 0.070, steel)
+	hoist.box(at + Vector3(0, -3.10, 0.26), Vector3(1.73, 0.31, 0.42), DmjPalette.AMBER)
+	hoist.box(at + Vector3(0, -4.12, 0.24), Vector3(2.56, 0.19, 1.69), DmjPalette.LINE)
+	hoist.attach(self, "LoadingHoist")
 
 
 func _build_turbines() -> void:
